@@ -215,7 +215,7 @@ Note: Attempting to open a file input without this permission will crash the web
 
 ### Multiple Files Upload
 
-You can control **single** or **multiple** file selection by specifing the [`multiple`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#multiple) attribute on your `input` element:
+You can control **single** or **multiple** file selection by specifying the [`multiple`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#multiple) attribute on your `input` element:
 
 ```
 // multiple file selection
