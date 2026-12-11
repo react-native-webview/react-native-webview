@@ -146,6 +146,15 @@ RCTAutoInsetsProtocol>
 #endif // !TARGET_OS_OSX
   BOOL _savedStatusBarHidden;
 
+#if TARGET_OS_IOS
+  // automaticallyAdjustsForKeyboardAccessory: the bottom inset currently applied for
+  // the keyboard accessory bar, the last keyboard frame iOS reported, and the timer
+  // that re-measures the bar while the web view is on screen.
+  CGFloat _keyboardAccessoryInset;
+  CGRect _lastKeyboardFrame;
+  NSTimer *_keyboardAccessoryTimer;
+#endif // TARGET_OS_IOS
+
 #if !TARGET_OS_OSX
   UIScrollViewContentInsetAdjustmentBehavior _savedContentInsetAdjustmentBehavior;
   BOOL _savedAutomaticallyAdjustsScrollIndicatorInsets;
@@ -235,6 +244,19 @@ RCTAutoInsetsProtocol>
                                            selector:@selector(hideFullScreenVideoStatusBars)
                                                name:UIWindowDidBecomeHiddenNotification
                                              object:nil];
+
+  // automaticallyAdjustsForKeyboardAccessory: re-measure the accessory bar on every
+  // keyboard change.
+  _lastKeyboardFrame = CGRectNull;
+  for (NSNotificationName name in @[UIKeyboardWillChangeFrameNotification,
+                                    UIKeyboardDidChangeFrameNotification,
+                                    UIKeyboardDidShowNotification,
+                                    UIKeyboardDidHideNotification]) {
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(keyboardAccessoryKeyboardDidChange:)
+                                                 name:name
+                                               object:nil];
+  }
 #endif // TARGET_OS_IOS
   return self;
 }
@@ -305,6 +327,9 @@ RCTAutoInsetsProtocol>
 - (void)dealloc
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
+#if TARGET_OS_IOS
+  [_keyboardAccessoryTimer invalidate];
+#endif // TARGET_OS_IOS
   [self.webView.configuration.websiteDataStore.httpCookieStore removeObserver:self];
 }
 
@@ -492,6 +517,9 @@ RCTAutoInsetsProtocol>
 
 - (void)didMoveToWindow
 {
+#if TARGET_OS_IOS
+  [self updateKeyboardAccessoryTimer];
+#endif // TARGET_OS_IOS
   if (self.window != nil && _webView == nil) {
     WKWebViewConfiguration *wkWebViewConfig = [self setUpWkWebViewConfig];
     _webView = [[RNCWKWebView alloc] initWithFrame:self.bounds configuration: wkWebViewConfig];
@@ -586,6 +614,10 @@ RCTAutoInsetsProtocol>
 
 - (void)destroyWebView
 {
+#if TARGET_OS_IOS
+  [_keyboardAccessoryTimer invalidate];
+  _keyboardAccessoryTimer = nil;
+#endif // TARGET_OS_IOS
   if (_webView) {
     [_webView.configuration.userContentController removeScriptMessageHandlerForName:HistoryShimName];
     [_webView.configuration.userContentController removeScriptMessageHandlerForName:MessageHandlerName];
@@ -669,6 +701,121 @@ RCTAutoInsetsProtocol>
       scrollView.contentOffset = CGPointMake(0, maxContentOffset);
     }];
   }
+}
+
+#pragma mark - Keyboard accessory bar (automaticallyAdjustsForKeyboardAccessory)
+
+// Since iOS 26 the form accessory bar that WebKit shows while editing (the up / down /
+// done bar, e.g. with a hardware keyboard attached) floats over the bottom of the web
+// view, and is not always part of the keyboard frame iOS reports. When enabled, measure
+// how much of the web view it covers and report that strip to WebKit through
+// obscuredContentInsets, so content and the caret stay above it.
+
+- (void)setAutomaticallyAdjustsForKeyboardAccessory:(BOOL)automaticallyAdjustsForKeyboardAccessory
+{
+  _automaticallyAdjustsForKeyboardAccessory = automaticallyAdjustsForKeyboardAccessory;
+  [self updateKeyboardAccessoryTimer];
+  [self updateKeyboardAccessoryInset];
+}
+
+- (void)keyboardAccessoryKeyboardDidChange:(NSNotification *)notification
+{
+  if ([notification.name isEqualToString:UIKeyboardDidHideNotification]) {
+    _lastKeyboardFrame = CGRectNull;
+  } else {
+    NSValue *frame = notification.userInfo[UIKeyboardFrameEndUserInfoKey];
+    _lastKeyboardFrame = frame != nil ? frame.CGRectValue : CGRectNull;
+  }
+  if (!_automaticallyAdjustsForKeyboardAccessory) {
+    return;
+  }
+  // The bar animates in, and surrounding views may move in response to the keyboard,
+  // so measure again over the next moments.
+  __weak RNCWebViewImpl *weakSelf = self;
+  for (NSNumber *delay in @[@0, @0.1, @0.3, @0.6]) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+      [weakSelf updateKeyboardAccessoryInset];
+    });
+  }
+}
+
+- (void)updateKeyboardAccessoryTimer
+{
+  BOOL shouldRun = _automaticallyAdjustsForKeyboardAccessory && self.window != nil;
+  if (@available(iOS 26.0, *)) {
+  } else {
+    shouldRun = NO;
+  }
+  if (shouldRun && _keyboardAccessoryTimer == nil) {
+    // Safety net for changes that post no keyboard notification (the bar appearing on
+    // focus, the web view moving). Cheap: returns at once unless the page is being edited.
+    __weak RNCWebViewImpl *weakSelf = self;
+    _keyboardAccessoryTimer = [NSTimer timerWithTimeInterval:0.25 repeats:YES block:^(NSTimer *timer) {
+      [weakSelf updateKeyboardAccessoryInset];
+    }];
+    [[NSRunLoop mainRunLoop] addTimer:_keyboardAccessoryTimer forMode:NSRunLoopCommonModes];
+  } else if (!shouldRun && _keyboardAccessoryTimer != nil) {
+    [_keyboardAccessoryTimer invalidate];
+    _keyboardAccessoryTimer = nil;
+  }
+}
+
+- (CGFloat)measureKeyboardAccessoryInset
+{
+  if (!_automaticallyAdjustsForKeyboardAccessory || _webView == nil || _webView.window == nil) {
+    return 0;
+  }
+  // The view that is first responder while the page is edited (WKContentView).
+  UIView *contentView = nil;
+  for (UIView *view in _webView.scrollView.subviews) {
+    if (view.isFirstResponder) {
+      contentView = view;
+      break;
+    }
+  }
+  if (contentView == nil) {
+    return 0;
+  }
+  UIView *accessory = contentView.inputAccessoryView;
+  if (accessory == nil || accessory.window == nil || accessory.window.hidden
+      || accessory.hidden || accessory.alpha < 0.01) {
+    return 0;
+  }
+  UIScreen *screen = _webView.window.screen;
+  CGRect accessoryFrame = [accessory convertRect:accessory.bounds toCoordinateSpace:screen.coordinateSpace];
+  CGRect webViewFrame = [_webView convertRect:_webView.bounds toCoordinateSpace:screen.coordinateSpace];
+  if (CGRectIsEmpty(accessoryFrame) || CGRectGetMinY(accessoryFrame) >= CGRectGetMaxY(screen.bounds)) {
+    return 0;
+  }
+  // When the bar is part of the keyboard frame iOS reported, WebKit and the app already
+  // account for it through the keyboard; adding it here would count it twice.
+  if (!CGRectIsNull(_lastKeyboardFrame) && !CGRectIsEmpty(_lastKeyboardFrame)
+      && CGRectContainsRect(CGRectInset(_lastKeyboardFrame, -1, -1), accessoryFrame)) {
+    return 0;
+  }
+  CGFloat inset = CGRectGetMaxY(webViewFrame) - CGRectGetMinY(accessoryFrame);
+  return MAX(0, MIN(inset, CGRectGetHeight(webViewFrame)));
+}
+
+- (void)updateKeyboardAccessoryInset
+{
+#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000 /* iOS 26 */
+  if (@available(iOS 26.0, *)) {
+    if (_webView == nil) {
+      return;
+    }
+    CGFloat inset = [self measureKeyboardAccessoryInset];
+    if (fabs(inset - _keyboardAccessoryInset) < 0.5) {
+      return;
+    }
+    // Only change the part of the bottom inset this feature added.
+    UIEdgeInsets insets = _webView.obscuredContentInsets;
+    insets.bottom = MAX(0, insets.bottom - _keyboardAccessoryInset + inset);
+    _keyboardAccessoryInset = inset;
+    _webView.obscuredContentInsets = insets;
+  }
+#endif
 }
 #endif // TARGET_OS_IOS
 
