@@ -165,6 +165,7 @@ export interface NativeProps extends ViewProps {
   allowsLinkPreview?: CodegenTypes.WithDefault<boolean, true>;
   automaticallyAdjustContentInsets?: CodegenTypes.WithDefault<boolean, true>;
   automaticallyAdjustsScrollIndicatorInsets?: CodegenTypes.WithDefault<boolean, false>;
+  automaticallyAdjustsForKeyboardAccessory?: CodegenTypes.WithDefault<boolean, false>;
   autoManageStatusBarEnabled?: CodegenTypes.WithDefault<boolean, true>;
   bounces?: CodegenTypes.WithDefault<boolean, true>;
   contentInset?: Readonly<{

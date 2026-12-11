@@ -7,6 +7,7 @@ This document lays out the current public properties and methods for the React N
 - [`source`](Reference.md#source)
 - [`automaticallyAdjustContentInsets`](Reference.md#automaticallyadjustcontentinsets)
 - [`automaticallyAdjustsScrollIndicatorInsets`](Reference.md#automaticallyAdjustsScrollIndicatorInsets)
+- [`automaticallyAdjustsForKeyboardAccessory`](Reference.md#automaticallyadjustsforkeyboardaccessory)
 - [`injectedJavaScript`](Reference.md#injectedjavascript)
 - [`injectedJavaScriptBeforeContentLoaded`](Reference.md#injectedjavascriptbeforecontentloaded)
 - [`injectedJavaScriptForMainFrameOnly`](Reference.md#injectedjavascriptformainframeonly)
@@ -160,6 +161,18 @@ Controls whether to adjust the scroll indicator inset for web views that are pla
 | Type | Required | Platform |
 | ---- | -------- | -------- |
 | bool | No       | iOS(13+) |
+
+---
+
+### `automaticallyAdjustsForKeyboardAccessory`[⬆](#props-index)
+
+Keeps content clear of the keyboard accessory bar (the up / down / done bar WebKit shows while editing). Since iOS 26 this bar floats over the bottom of the web view, for example when a hardware keyboard is attached, and it is not always part of the keyboard frame iOS reports, so it can cover the last lines of an editable page.
+
+When `true`, the covered height is measured while the page is being edited and applied as the web view's bottom [`obscuredContentInsets`](https://developer.apple.com/documentation/webkit/wkwebview/obscuredcontentinsets), and reset when editing ends. If the bar is part of the reported keyboard frame, nothing is added. Has no effect before iOS 26. The default value is `false`.
+
+| Type | Required | Platform |
+| ---- | -------- | -------- |
+| bool | No       | iOS(26+) |
 
 ---
 
