@@ -189,6 +189,7 @@ void RCTWebView2ComponentView::UpdateProps(
     if (newProps->newSource.uri.has_value() && !newProps->newSource.uri.value().empty()) {
         try {
             auto uri = winrt::Windows::Foundation::Uri(winrt::to_hstring(newProps->newSource.uri.value()));
+            m_htmlDocument.clear();
             m_webView.Source(uri);
         } catch (...) {
             // Invalid URI
@@ -196,13 +197,14 @@ void RCTWebView2ComponentView::UpdateProps(
     } else if (newProps->newSource.html.has_value() && !newProps->newSource.html.value().empty()) {
         if (m_webView.CoreWebView2()) {
             try {
-                m_webView.NavigateToString(winrt::to_hstring(newProps->newSource.html.value()));
+                NavigateToHtml(newProps->newSource.html.value(), newProps->newSource.baseUrl);
             } catch (...) {
                 // Navigation failed
             }
         } else {
             // CoreWebView2 not ready yet - save HTML for later navigation in OnCoreWebView2Initialized
             m_pendingHtml = newProps->newSource.html.value();
+            m_pendingBaseUrl = newProps->newSource.baseUrl;
         }
     }
     
@@ -411,18 +413,63 @@ void RCTWebView2ComponentView::OnCoreWebView2Initialized(
     // Navigate to deferred HTML source if pending
     if (!m_pendingHtml.empty()) {
         try {
-            m_webView.NavigateToString(winrt::to_hstring(m_pendingHtml));
+            NavigateToHtml(m_pendingHtml, m_pendingBaseUrl);
         } catch (...) {
             // Deferred navigation failed
         }
         m_pendingHtml.clear();
+        m_pendingBaseUrl.reset();
     }
 }
 
+// NavigateToString gives the page no origin ("null"), where localStorage, sessionStorage and cookies
+// all throw, so with a baseUrl the page is served as the document at that URL instead, as iOS's
+// loadHTMLString:baseURL: and Android's loadDataWithBaseURL give it that origin.
+void RCTWebView2ComponentView::NavigateToHtml(std::string const& html, std::optional<std::string> const& baseUrl) {
+    auto core = m_webView.CoreWebView2();
+    m_htmlDocument.clear();
+    m_htmlDocumentUrl = L"";
+    winrt::Windows::Foundation::Uri url{nullptr};
+    if (core && baseUrl.has_value() && !baseUrl->empty()) {
+        try {
+            url = winrt::Windows::Foundation::Uri(winrt::to_hstring(*baseUrl));
+        } catch (...) {
+            // Invalid baseUrl
+        }
+    }
+    // WebResourceRequested only serves http(s) documents; any other baseUrl keeps the opaque origin.
+    if (!url || (url.SchemeName() != L"http" && url.SchemeName() != L"https")) {
+        m_webView.NavigateToString(winrt::to_hstring(html));
+        return;
+    }
+    m_htmlDocument = html;
+    m_htmlDocumentUrl = url.AbsoluteUri();
+    if (!m_htmlDocumentFilterAdded) {
+        core.AddWebResourceRequestedFilter(
+            L"*", winrt::Microsoft::Web::WebView2::Core::CoreWebView2WebResourceContext::Document);
+        m_htmlDocumentFilterAdded = true;
+    }
+    core.Navigate(m_htmlDocumentUrl);
+}
+
 void RCTWebView2ComponentView::OnCoreWebView2ResourceRequested(
-    winrt::Microsoft::Web::WebView2::Core::CoreWebView2 const& /*sender*/,
-    winrt::Microsoft::Web::WebView2::Core::CoreWebView2WebResourceRequestedEventArgs const& /*args*/) {
-    // Handle web resource requests if needed
+    winrt::Microsoft::Web::WebView2::Core::CoreWebView2 const& sender,
+    winrt::Microsoft::Web::WebView2::Core::CoreWebView2WebResourceRequestedEventArgs const& args) {
+    if (m_htmlDocument.empty() || args.Request().Uri() != m_htmlDocumentUrl) {
+        return;
+    }
+    auto deferral = args.GetDeferral();
+    auto environment = sender.Environment();
+    auto body = winrt::Windows::Security::Cryptography::CryptographicBuffer::ConvertStringToBinary(
+        winrt::to_hstring(m_htmlDocument), winrt::Windows::Security::Cryptography::BinaryStringEncoding::Utf8);
+    [](auto args, auto deferral, auto environment, auto body) -> winrt::fire_and_forget {
+        winrt::Windows::Storage::Streams::InMemoryRandomAccessStream stream;
+        co_await stream.WriteAsync(body);
+        stream.Seek(0);
+        args.Response(environment.CreateWebResourceResponse(
+            stream, 200, L"OK", L"Content-Type: text/html; charset=utf-8"));
+        deferral.Complete();
+    }(args, deferral, environment, body);
 }
 
 void RCTWebView2ComponentView::OnCoreWebView2DOMContentLoaded(
