@@ -43,6 +43,7 @@ const WebViewComponent = forwardRef<unknown, MacOSWebViewProps>(
       onLoad,
       onLoadEnd,
       onLoadProgress,
+      onContentProcessDidTerminate: onContentProcessDidTerminateProp,
       onHttpError: onHttpErrorProp,
       onMessage: onMessageProp,
       renderLoading,
@@ -95,6 +96,7 @@ const WebViewComponent = forwardRef<unknown, MacOSWebViewProps>(
       originWhitelist,
       onShouldStartLoadWithRequestProp,
       onShouldStartLoadWithRequestCallback,
+      onContentProcessDidTerminateProp,
     });
 
     useImperativeHandle(
