@@ -187,6 +187,7 @@ $ yarn add ../react-native-webview/packages/react-native-webview
 - We use TypeScript.
 - `bun run lint` checks types, runs the linter, and formats files in place.
 - `bun lint --no-script` runs only Bun’s linter with the rules in `.oxlintrc.json`.
+- `bun fmt` applies the formatting in `.oxfmtrc.jsonc`. Use `bun fmt --check` to check formatting without writing files.
 
 ## Translations
 
