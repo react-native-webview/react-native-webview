@@ -42,11 +42,6 @@ jobs:
       - name: Bundle example JavaScript
         run: bun run bundle
         working-directory: packages/example-visionos
-      - name: Install visionOS SDK
-        run: |
-          sudo xcodebuild -runFirstLaunch
-          sudo xcodebuild -downloadPlatform visionOS
-          sudo xcodebuild -runFirstLaunch
       - name: Install Pods
         run: pod install
         working-directory: packages/example-visionos/visionos

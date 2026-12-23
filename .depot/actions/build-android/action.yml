@@ -12,6 +12,8 @@ runs:
       with:
         distribution: temurin
         java-version: 17
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v4
     - name: Install dependencies
       run: bun install --frozen-lockfile
       shell: bash
