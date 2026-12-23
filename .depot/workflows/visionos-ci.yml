@@ -42,7 +42,7 @@ jobs:
       - name: Bundle example JavaScript
         run: bun run bundle
         working-directory: packages/example-visionos
-      - name: Configure compiler cache
+      - name: Configure Hermes compiler cache
         id: ccache
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -50,19 +50,10 @@ jobs:
           command -v ccache || brew install ccache
           echo "path=$(ccache --get-config cache_dir)" >> "$GITHUB_OUTPUT"
           xcode=$(xcodebuild -version | awk '/Build version/ {print $3}')
-          echo "key=visionos-ccache-v1-${{ runner.arch }}-$xcode-${{ hashFiles('packages/example-visionos/bun.lock', 'packages/example-visionos/visionos/Podfile') }}" >> "$GITHUB_OUTPUT"
+          echo "key=visionos-hermes-ccache-v1-${{ runner.arch }}-$xcode-${{ hashFiles('packages/example-visionos/bun.lock', 'packages/example-visionos/visionos/Podfile') }}" >> "$GITHUB_OUTPUT"
 
-          # Clang modules require depend mode. The build session timestamp changes on every run.
-          ccache --max-size=1G --set-config=depend_mode=true --set-config=sloppiness=modules \
-            --set-config='ignore_options=-fbuild-session-file=*'
-
-          # Xcode compiles the pods directly, while the Hermes runtime uses CMake.
-          cat > "$RUNNER_TEMP/visionos.xcconfig" <<EOF
-          C_COMPILER_LAUNCHER = $(command -v ccache)
-          CMAKE_C_COMPILER_LAUNCHER = $(command -v ccache)
-          CMAKE_CXX_COMPILER_LAUNCHER = $(command -v ccache)
-          EOF
-      - name: Cache visionOS compiler outputs
+          ccache --max-size=1G
+      - name: Cache Hermes compiler outputs
         uses: actions/cache@v6
         with:
           path: ${{ steps.ccache.outputs.path }}
@@ -73,11 +64,12 @@ jobs:
         run: pod install
         working-directory: packages/example-visionos/visionos
       - name: Build visionOS test app
-        env:
-          XCODE_XCCONFIG_FILE: ${{ runner.temp }}/visionos.xcconfig
+        # Leave Xcode's compilation cache to Depot. Only Hermes uses CMake.
         run: |
           xcodebuild -workspace WebviewExample.xcworkspace -scheme ReactTestApp \
             -destination 'generic/platform=visionOS Simulator' \
+            CMAKE_C_COMPILER_LAUNCHER="$(command -v ccache)" \
+            CMAKE_CXX_COMPILER_LAUNCHER="$(command -v ccache)" \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
         working-directory: packages/example-visionos/visionos
       - name: Report compiler cache statistics
