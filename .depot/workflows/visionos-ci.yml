@@ -1,8 +1,5 @@
 name: visionOS
 on:
-  push:
-    branches:
-      - master
   pull_request:
     paths:
       - '**'
@@ -10,7 +7,9 @@ on:
       - '!**/*.md'
       - '!.releaserc'
       - '!.github/workflows/*.yml'
-      - '.github/workflows/visionos-ci.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.depot/workflows/visionos-ci.yml'
       - '!packages/example-mobile/**'
       - '!packages/example-macos/**'
       - '!packages/example-windows/**'
@@ -25,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: depot-macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -43,11 +42,6 @@ jobs:
       - name: Bundle example JavaScript
         run: bun run bundle
         working-directory: packages/example-visionos
-      - name: Install visionOS SDK
-        run: |
-          sudo xcodebuild -runFirstLaunch
-          sudo xcodebuild -downloadPlatform visionOS
-          sudo xcodebuild -runFirstLaunch
       - name: Configure compiler cache
         id: ccache
         env:
@@ -72,9 +66,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.ccache.outputs.path }}
-          # Reuse a matching push cache if available, then save within this PR.
-          key: ${{ steps.ccache.outputs.key }}-${{ github.event_name }}
-          restore-keys: ${{ steps.ccache.outputs.key }}-push
+          key: ${{ steps.ccache.outputs.key }}-pr-${{ github.event.pull_request.number }}
       - name: Reset restored compiler cache statistics
         run: ccache --zero-stats
       - name: Install Pods
@@ -84,11 +76,9 @@ jobs:
         env:
           XCODE_XCCONFIG_FILE: ${{ runner.temp }}/visionos.xcconfig
         run: |
-          # Keep the universal simulator build on master.
           xcodebuild -workspace WebviewExample.xcworkspace -scheme ReactTestApp \
             -destination 'generic/platform=visionOS Simulator' \
-            ${{ github.event_name == 'pull_request' && 'ARCHS=arm64' || '' }} \
-            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
         working-directory: packages/example-visionos/visionos
       - name: Report compiler cache statistics
         if: always() && steps.ccache.outcome == 'success'

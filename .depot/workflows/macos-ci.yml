@@ -1,8 +1,5 @@
 name: macOS
 on:
-  push:
-    branches:
-      - master
   pull_request:
     paths:
       - '**'
@@ -10,7 +7,9 @@ on:
       - '!**/*.md'
       - '!.releaserc'
       - '!.github/workflows/*.yml'
-      - '.github/workflows/macos-ci.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.depot/workflows/macos-ci.yml'
       - '!packages/example-mobile/**'
       - '!packages/example-visionos/**'
       - '!packages/example-windows/**'
@@ -24,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: depot-macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v7
