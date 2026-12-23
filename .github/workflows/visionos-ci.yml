@@ -72,9 +72,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.ccache.outputs.path }}
-          # Seed PRs from master, then keep the arm64-only Hermes objects for subsequent runs.
+          # Reuse a matching push cache if available, then save within this PR.
           key: ${{ steps.ccache.outputs.key }}-${{ github.event_name }}
           restore-keys: ${{ steps.ccache.outputs.key }}-push
+      - name: Reset restored compiler cache statistics
+        run: ccache --zero-stats
       - name: Install Pods
         run: pod install
         working-directory: packages/example-visionos/visionos
@@ -82,7 +84,6 @@ jobs:
         env:
           XCODE_XCCONFIG_FILE: ${{ runner.temp }}/visionos.xcconfig
         run: |
-          ccache --zero-stats
           # Keep the universal simulator build on master.
           xcodebuild -workspace WebviewExample.xcworkspace -scheme ReactTestApp \
             -destination 'generic/platform=visionOS Simulator' \
