@@ -68,6 +68,10 @@ jobs:
       - name: Deploy test app
         shell: powershell
         run: |
+          # The Depot image needs Developer Mode to register the unsigned test app.
+          reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          if ($LASTEXITCODE -ne 0) { throw "Could not enable Developer Mode on the runner" }
+
           Get-ChildItem -Path windows\ReactApp.Package\bin, windows\ReactApp.Package\AppPackages -Recurse -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '\.(msix|appx)$' -or $_.Name -eq 'AppxManifest.xml' } |
             ForEach-Object { Write-Host $_.FullName }

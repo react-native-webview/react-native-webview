@@ -29,5 +29,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      # Ninja exceeds the Windows path limit under the full runner workspace.
+      - name: Export sources to a short path
+        run: git checkout-index --all --prefix=C:/w/
       - uses: ./.depot/actions/build-android
+        with:
+          build-root: C:/w
     timeout-minutes: 60
