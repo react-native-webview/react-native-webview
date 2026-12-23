@@ -93,8 +93,8 @@ bun run windows
 
 The Windows example app will be built, the Metro bundler will launch, and the example app will be installed and started.
 
-Windows requires Visual Studio 2026 18.6.1 or newer and the Windows 11 SDK (10.0.26100.0),
-matching the `windows-2025-vs2026` CI runner. The app uses RNW 0.85.0 with
+The Windows example requires Visual Studio 2026 18.6.1 or newer and the Windows 11 SDK (10.0.26100.0).
+GitHub Actions runs the Windows checks on `depot-windows-2025-4`. The app uses RNW 0.85.0 with
 React Native 0.85.3. RNTA 5.4.15 still declares a peer range ending at RNW 0.83.
 
 The RNW CLI currently detects full Visual Studio editions only. With standalone

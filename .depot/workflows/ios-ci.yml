@@ -1,12 +1,30 @@
 name: iOS
 on:
-  push:
-    branches:
-      - master
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.depot/workflows/ios-ci.yml'
+      - '!packages/example-macos/**'
+      - '!packages/example-visionos/**'
+      - '!packages/example-windows/**'
+      - '!packages/example-mobile/android/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/macos/**'
+      - '!packages/react-native-webview/windows/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: depot-macos-26
     env:
       MAESTRO_VERSION: 2.12.1
     steps:

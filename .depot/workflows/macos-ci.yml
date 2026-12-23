@@ -1,12 +1,29 @@
 name: macOS
 on:
-  push:
-    branches:
-      - master
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.depot/workflows/macos-ci.yml'
+      - '!packages/example-mobile/**'
+      - '!packages/example-visionos/**'
+      - '!packages/example-windows/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/windows/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: depot-macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v7

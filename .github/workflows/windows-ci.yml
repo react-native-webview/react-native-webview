@@ -1,10 +1,32 @@
 name: Windows CI
-on: [pull_request]
+on:
+  pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.github/workflows/windows-ci.yml'
+      - '!packages/example-mobile/**'
+      - '!packages/example-macos/**'
+      - '!packages/example-visionos/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/apple/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/macos/**'
+      - '!packages/react-native-webview/*.podspec'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   run-windows-tests:
     name: Build & run tests (New Architecture)
-    runs-on: windows-2025-vs2026
+    runs-on: depot-windows-2025-4
     defaults:
       run:
         working-directory: packages/example-windows
@@ -46,6 +68,10 @@ jobs:
       - name: Deploy test app
         shell: powershell
         run: |
+          # The Depot image needs Developer Mode to register the unsigned test app.
+          reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          if ($LASTEXITCODE -ne 0) { throw "Could not enable Developer Mode on the runner" }
+
           Get-ChildItem -Path windows\ReactApp.Package\bin, windows\ReactApp.Package\AppPackages -Recurse -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '\.(msix|appx)$' -or $_.Name -eq 'AppxManifest.xml' } |
             ForEach-Object { Write-Host $_.FullName }
