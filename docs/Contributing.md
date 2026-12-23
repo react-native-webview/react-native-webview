@@ -27,7 +27,7 @@ The repository contains one published library and separate platform apps:
 | `packages/example-visionos`     | visionOS, ReactVision React Native visionOS 0.86.4     |
 
 Use Node.js 22.13+ on the 22.x line, 24.3+ on the 24.x line, or 26+, and
-Bun 1.4.4 (also pinned in `.prototools`). The root workspace includes the
+Bun 1.5.0 (also pinned in `.prototools`). The root workspace includes the
 library, shared screens, and mobile app. The other apps have separate installs
 and lockfiles because their React Native versions differ. Install only the
 platforms you are developing.
