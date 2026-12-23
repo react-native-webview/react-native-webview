@@ -47,6 +47,9 @@ bun run lint:ci
 bun run test
 ```
 
+Run `bun run lint:types` to type-check both projects. To check just the library,
+run `bun check`. For the shared examples, run `bun check --project tsconfig.example.json`.
+
 The root install runs `prepare`, which builds JavaScript and declarations into
 the library's `lib/` directory. Run `bun run prepare` to rebuild it after
 changing library source. Publishing runs from the repository root, with
