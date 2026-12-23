@@ -42,6 +42,7 @@ let package = Package(
             linkerSettings: [
                 .linkedFramework("UIKit"),
                 .linkedFramework("Foundation"),
+                .linkedFramework("CoreGraphics"),
                 .linkedFramework("WebKit"),
             ]
         ),
