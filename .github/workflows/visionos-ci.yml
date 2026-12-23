@@ -4,6 +4,25 @@ on:
     branches:
       - master
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '.github/workflows/visionos-ci.yml'
+      - '!packages/example-mobile/**'
+      - '!packages/example-macos/**'
+      - '!packages/example-windows/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/macos/**'
+      - '!packages/react-native-webview/windows/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest

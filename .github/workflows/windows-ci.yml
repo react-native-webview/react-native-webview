@@ -1,5 +1,25 @@
 name: Windows CI
-on: [pull_request]
+on:
+  pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '.github/workflows/windows-ci.yml'
+      - '!packages/example-mobile/**'
+      - '!packages/example-macos/**'
+      - '!packages/example-visionos/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/apple/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/macos/**'
+      - '!packages/react-native-webview/*.podspec'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   run-windows-tests:

@@ -4,6 +4,27 @@ on:
     branches:
       - master
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '.github/workflows/android-ci.yml'
+      - '!packages/example-macos/**'
+      - '!packages/example-visionos/**'
+      - '!packages/example-windows/**'
+      - '!packages/example-mobile/ios/**'
+      - '!packages/react-native-webview/apple/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/macos/**'
+      - '!packages/react-native-webview/windows/**'
+      - '!packages/react-native-webview/*.podspec'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
