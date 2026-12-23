@@ -26,6 +26,7 @@
     "index.js",
     "index.d.ts",
     "react-native-webview.podspec",
+    "Package.swift",
     "react-native.config.js"
   ],
   "main": "index.js",
@@ -66,5 +67,8 @@
   "rn-docs": {
     "title": "Webview",
     "type": "Component"
+  },
+  "swiftpmConfig": {
+    "name": "react-native-webview"
   }
 }
