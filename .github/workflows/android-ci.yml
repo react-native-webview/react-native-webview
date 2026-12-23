@@ -54,7 +54,11 @@ jobs:
         with:
           cache-provider: basic
       - name: Build Android test app
-        run: ./gradlew --no-daemon clean build check test
+        # Use the full ABI list from gradle.properties on master.
+        run: |
+          ./gradlew --no-daemon \
+            ${{ github.event_name == 'pull_request' && '-PreactNativeArchitectures=arm64-v8a' || '' }} \
+            clean build check test
         shell: bash
         working-directory: packages/example-mobile/android
     timeout-minutes: 60
