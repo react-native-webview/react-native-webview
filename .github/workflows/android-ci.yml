@@ -1,8 +1,5 @@
-name: Android
+name: Android (Windows)
 on:
-  push:
-    branches:
-      - master
   pull_request:
     paths:
       - '**'
@@ -10,6 +7,7 @@ on:
       - '!**/*.md'
       - '!.releaserc'
       - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
       - '.github/workflows/android-ci.yml'
       - '!packages/example-macos/**'
       - '!packages/example-visionos/**'
@@ -27,38 +25,9 @@ concurrency:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: depot-windows-2025-4
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-        shell: bash
-      - name: Bundle example JavaScript
-        run: bun run bundle:android
-        working-directory: packages/example-mobile
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-      - name: Build Android test app
-        # Use the full ABI list from gradle.properties on master.
-        run: |
-          ./gradlew --no-daemon \
-            ${{ github.event_name == 'pull_request' && '-PreactNativeArchitectures=arm64-v8a' || '' }} \
-            clean build check test
-        shell: bash
-        working-directory: packages/example-mobile/android
+      - uses: ./.depot/actions/build-android
     timeout-minutes: 60

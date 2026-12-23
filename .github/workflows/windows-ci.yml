@@ -7,6 +7,8 @@ on:
       - '!**/*.md'
       - '!.releaserc'
       - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
       - '.github/workflows/windows-ci.yml'
       - '!packages/example-mobile/**'
       - '!packages/example-macos/**'
@@ -24,7 +26,7 @@ concurrency:
 jobs:
   run-windows-tests:
     name: Build & run tests (New Architecture)
-    runs-on: windows-2025-vs2026
+    runs-on: depot-windows-2025-4
     defaults:
       run:
         working-directory: packages/example-windows

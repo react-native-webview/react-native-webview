@@ -1,0 +1,29 @@
+name: Build Android example
+description: Bundle the example and run the Android build, checks and tests on Linux or Windows.
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.4.4
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 17
+    - name: Install dependencies
+      run: bun install --frozen-lockfile
+      shell: bash
+    - name: Bundle example JavaScript
+      shell: bash
+      run: bun run bundle:android
+      working-directory: packages/example-mobile
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-provider: basic
+    - name: Build Android test app
+      run: ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a clean build check test
+      shell: bash
+      working-directory: packages/example-mobile/android
