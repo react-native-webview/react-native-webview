@@ -441,6 +441,19 @@ export interface IOSWebViewProps extends WebViewSharedProps {
   automaticallyAdjustsScrollIndicatorInsets?: boolean;
 
   /**
+   * If `true`, keeps content clear of the keyboard accessory bar (the up / down /
+   * done bar WebKit shows while editing). Since iOS 26 this bar floats over the
+   * bottom of the web view, e.g. when a hardware keyboard is attached, and is not
+   * always part of the reported keyboard frame, so it can cover the last lines of
+   * an editable page. When enabled, the covered height is measured while the page
+   * is being edited and applied as the web view's bottom `obscuredContentInsets`,
+   * and reset when editing ends. Has no effect before iOS 26. The default value
+   * is `false`.
+   * @platform ios
+   */
+  automaticallyAdjustsForKeyboardAccessory?: boolean;
+
+  /**
    * This property specifies how the safe area insets are used to modify the
    * content area of the scroll view. The default value of this property is
    * "never". Available on iOS 11 and later.
