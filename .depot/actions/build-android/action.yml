@@ -31,6 +31,6 @@ runs:
       with:
         cache-provider: basic
     - name: Build Android test app
-      run: ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a clean build check test
+      run: ./gradlew --no-daemon --build-cache -PreactNativeArchitectures=arm64-v8a clean build check test
       shell: bash
       working-directory: ${{ inputs.build-root }}/packages/example-mobile/android
