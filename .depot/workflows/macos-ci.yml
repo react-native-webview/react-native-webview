@@ -1,0 +1,47 @@
+name: macOS
+on:
+  pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.releaserc'
+      - '!.github/workflows/*.yml'
+      - '!.depot/workflows/*.yml'
+      - '!.depot/actions/build-android/**'
+      - '.depot/workflows/macos-ci.yml'
+      - '!packages/example-mobile/**'
+      - '!packages/example-visionos/**'
+      - '!packages/example-windows/**'
+      - '!packages/react-native-webview/android/**'
+      - '!packages/react-native-webview/ios/**'
+      - '!packages/react-native-webview/windows/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: depot-macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+        working-directory: packages/example-macos
+      - name: Bundle example JavaScript
+        run: bun run bundle
+        working-directory: packages/example-macos
+      - name: Install Pods
+        run: pod install
+        working-directory: packages/example-macos/macos
+      - name: Build macOS test app
+        run: |
+          xcodebuild -workspace WebviewExample.xcworkspace -scheme ReactTestApp CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+        working-directory: packages/example-macos/macos
+    timeout-minutes: 60
