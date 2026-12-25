@@ -47,8 +47,7 @@ bun run lint:ci
 bun run test
 ```
 
-Run `bun run lint:types` to type-check both projects. To check just the library,
-run `bun check`. For the shared examples, run `bun check --project tsconfig.example.json`.
+`bun run lint:ci` checks types, lint rules, and formatting without modifying files.
 
 The root install runs `prepare`, which builds JavaScript and declarations into
 the library's `lib/` directory. Run `bun run prepare` to rebuild it after
@@ -185,8 +184,8 @@ $ yarn add ../react-native-webview/packages/react-native-webview
 ## Notes
 
 - We use TypeScript.
-- `bun run lint` checks types, runs the linter, and formats files in place.
-- `bun lint --no-script` runs only Bun’s linter with the rules in `.oxlintrc.json`.
+- `bun check` type-checks the library and shared examples.
+- `bun lint` checks the rules in `.oxlintrc.json`. Use `bun lint --fix` to apply automatic fixes.
 - `bun fmt` applies the formatting in `.oxfmtrc.jsonc`. Use `bun fmt --check` to check formatting without writing files.
 
 ## Translations

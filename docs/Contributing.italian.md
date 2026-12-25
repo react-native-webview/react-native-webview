@@ -101,7 +101,7 @@ $ yarn add ../react-native-webview/packages/react-native-webview
 ## Note
 
 - Usiamo TypeScript.
-- Dopo aver scaricato quest repo e installato tutte le dipendenze, puoi eseguire i test usando il comando: `bun run lint`.
+- Dopo aver installato le dipendenze, esegui `bun run lint:ci` per controllare i tipi, le regole di lint e la formattazione.
 
 ### Traduzioni
 
