@@ -185,7 +185,8 @@ $ yarn add ../react-native-webview/packages/react-native-webview
 ## Notes
 
 - We use TypeScript.
-- After pulling this repo and installing all dependencies, you can run lint using the command: `bun run lint`
+- `bun run lint` checks types, runs the linter, and formats files in place.
+- `bun lint --no-script` runs only Bun’s linter with the rules in `.oxlintrc.json`.
 
 ## Translations
 
