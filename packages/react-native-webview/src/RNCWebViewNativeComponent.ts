@@ -195,6 +195,10 @@ export interface NativeProps extends ViewProps {
   decelerationRate?: CodegenTypes.Double;
   directionalLockEnabled?: CodegenTypes.WithDefault<boolean, true>;
   enableApplePay?: boolean;
+  geolocationPermissionGrantType?: CodegenTypes.WithDefault<
+    'prompt' | 'grant' | 'deny' | 'grantIfSameHostElsePrompt' | 'grantIfSameHostElseDeny',
+    'prompt'
+  >;
   hideKeyboardAccessoryView?: boolean;
   keyboardDisplayRequiresUserAction?: CodegenTypes.WithDefault<boolean, true>;
   limitsNavigationsToAppBoundDomains?: boolean;
