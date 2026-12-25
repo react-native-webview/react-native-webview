@@ -1626,6 +1626,8 @@ didFinishNavigation:(WKNavigation *)navigation
 {
 #if !TARGET_OS_OSX
   [_webView becomeFirstResponder];
+#else
+  [_webView.window makeFirstResponder:_webView];
 #endif // !TARGET_OS_OSX
 }
 
