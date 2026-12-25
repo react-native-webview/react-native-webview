@@ -3,5 +3,9 @@
   "compilerOptions": {
     "customConditions": ["react-native", "react-native-legacy-deep-imports"]
   },
-  "include": ["packages/react-native-webview/src/*"]
+  "include": [
+    "packages/react-native-webview/src/*",
+    "packages/example-shared/**/*.ts",
+    "packages/example-shared/**/*.tsx"
+  ]
 }
