@@ -127,6 +127,23 @@ describe('WebViewShared', () => {
       expect(loadRequest).toHaveBeenLastCalledWith(false, 'https://www.example.com/', 1);
     });
 
+    test('loadRequest is called with false for an empty url', async () => {
+      const onShouldStartLoadWithRequest = createOnShouldStartLoadWithRequest(
+        loadRequest,
+        defaultOriginWhitelist,
+      );
+
+      onShouldStartLoadWithRequest({
+        nativeEvent: { url: '', lockIdentifier: 1 },
+      });
+
+      await flushPromises();
+
+      expect(Linking.canOpenURL).toHaveBeenCalledTimes(0);
+      expect(Linking.openURL).toHaveBeenCalledTimes(0);
+      expect(loadRequest).toHaveBeenCalledWith(false, '', 1);
+    });
+
     test('loadRequest with limited whitelist', async () => {
       const onShouldStartLoadWithRequest = createOnShouldStartLoadWithRequest(loadRequest, [
         'https://*',

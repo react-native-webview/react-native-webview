@@ -44,7 +44,12 @@ const createOnShouldStartLoadWithRequest = (
     let shouldStart = true;
     const { url, lockIdentifier } = nativeEvent;
 
-    if (!passesWhitelist(compileWhitelist(originWhitelist), url)) {
+    if (!url) {
+      // A link the engine could not parse arrives with an empty URL. There is
+      // nothing to open, and Linking.canOpenURL('') throws synchronously,
+      // outside the .catch below.
+      shouldStart = false;
+    } else if (!passesWhitelist(compileWhitelist(originWhitelist), url)) {
       Linking.canOpenURL(url)
         .then(async (supported) => {
           if (supported) {
