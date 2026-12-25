@@ -113,10 +113,6 @@ type ScrollEvent = Readonly<{
   responderIgnoreScroll?: boolean;
 }>;
 
-type WebViewRenderProcessGoneEvent = Readonly<{
-  didCrash: boolean;
-}>;
-
 type WebViewDownloadEvent = Readonly<{
   downloadUrl: string;
 }>;
@@ -124,39 +120,6 @@ type WebViewDownloadEvent = Readonly<{
 // type MenuItem = Readonly<{label: string, key: string}>;
 
 export interface NativeProps extends ViewProps {
-  // Android only
-  allowFileAccess?: boolean;
-  allowsProtectedMedia?: boolean;
-  allowsFullscreenVideo?: boolean;
-  androidLayerType?: CodegenTypes.WithDefault<'none' | 'software' | 'hardware', 'none'>;
-  cacheMode?: CodegenTypes.WithDefault<
-    'LOAD_DEFAULT' | 'LOAD_CACHE_ELSE_NETWORK' | 'LOAD_NO_CACHE' | 'LOAD_CACHE_ONLY',
-    'LOAD_DEFAULT'
-  >;
-  domStorageEnabled?: boolean;
-  downloadingMessage?: string;
-  forceDarkOn?: boolean;
-  geolocationEnabled?: boolean;
-  lackPermissionToDownloadMessage?: string;
-  messagingModuleName?: string;
-  minimumFontSize?: CodegenTypes.Int32;
-  mixedContentMode?: CodegenTypes.WithDefault<'never' | 'always' | 'compatibility', 'never'>;
-  nestedScrollEnabled?: boolean;
-  onContentSizeChange?: CodegenTypes.DirectEventHandler<WebViewNativeEvent>;
-  onRenderProcessGone?: CodegenTypes.DirectEventHandler<WebViewRenderProcessGoneEvent>;
-  overScrollMode?: string;
-  saveFormDataDisabled?: boolean;
-  scalesPageToFit?: CodegenTypes.WithDefault<boolean, true>;
-  setBuiltInZoomControls?: CodegenTypes.WithDefault<boolean, true>;
-  setDisplayZoomControls?: boolean;
-  setSupportMultipleWindows?: CodegenTypes.WithDefault<boolean, true>;
-  textZoom?: CodegenTypes.Int32;
-  thirdPartyCookiesEnabled?: CodegenTypes.WithDefault<boolean, true>;
-  // Workaround to watch if listener if defined
-  hasOnScroll?: boolean;
-  // !Android only
-
-  // iOS only
   allowingReadAccessToURL?: string;
   allowsBackForwardNavigationGestures?: boolean;
   allowsInlineMediaPlayback?: boolean;
@@ -219,7 +182,6 @@ export interface NativeProps extends ViewProps {
   // Workaround to watch if listener if defined
   hasOnFileDownload?: boolean;
   fraudulentWebsiteWarningEnabled?: CodegenTypes.WithDefault<boolean, true>;
-  // !iOS only
 
   allowFileAccessFromFileURLs?: boolean;
   allowUniversalAccessFromFileURLs?: boolean;
@@ -230,7 +192,6 @@ export interface NativeProps extends ViewProps {
   }>;
   cacheEnabled?: CodegenTypes.WithDefault<boolean, true>;
   incognito?: boolean;
-  profile?: string;
   injectedJavaScript?: string;
   injectedJavaScriptBeforeContentLoaded?: string;
   injectedJavaScriptForMainFrameOnly?: CodegenTypes.WithDefault<boolean, true>;
@@ -241,7 +202,6 @@ export interface NativeProps extends ViewProps {
   mediaPlaybackRequiresUserAction?: CodegenTypes.WithDefault<boolean, true>;
   messagingEnabled: boolean;
   onLoadingError: CodegenTypes.DirectEventHandler<WebViewErrorEvent>;
-  onLoadingSubResourceError?: CodegenTypes.DirectEventHandler<WebViewErrorEvent>;
   onLoadingFinish: CodegenTypes.DirectEventHandler<WebViewNavigationEvent>;
   onLoadingProgress: CodegenTypes.DirectEventHandler<WebViewNativeProgressEvent>;
   onLoadingStart: CodegenTypes.DirectEventHandler<WebViewNavigationEvent>;
@@ -265,7 +225,6 @@ export interface NativeProps extends ViewProps {
   }>;
   userAgent?: string;
   injectedJavaScriptObject?: string;
-  paymentRequestEnabled?: boolean;
 }
 
 export interface NativeCommands {
@@ -279,15 +238,10 @@ export interface NativeCommands {
   ) => void;
   requestFocus: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
   postMessage: (viewRef: React.ElementRef<HostComponent<NativeProps>>, data: string) => void;
-  // Android Only
-  loadUrl: (viewRef: React.ElementRef<HostComponent<NativeProps>>, url: string) => void;
-  clearFormData: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
   clearCache: (
     viewRef: React.ElementRef<HostComponent<NativeProps>>,
     includeDiskFiles: boolean,
   ) => void;
-  clearHistory: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
-  // !Android Only
 }
 
 export const Commands = codegenNativeCommands<NativeCommands>({
@@ -299,11 +253,10 @@ export const Commands = codegenNativeCommands<NativeCommands>({
     'injectJavaScript',
     'requestFocus',
     'postMessage',
-    'loadUrl',
-    'clearFormData',
     'clearCache',
-    'clearHistory',
   ],
 });
 
-export default codegenNativeComponent<NativeProps>('RNCWebView') as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>('RNCWebViewApple', {
+  excludedPlatforms: ['android'],
+}) as HostComponent<NativeProps>;
