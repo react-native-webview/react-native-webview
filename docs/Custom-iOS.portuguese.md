@@ -177,7 +177,8 @@ Para obter seu componente nativo, você deve usar `requireNativeComponent`: o me
 
 ```javascript
 import React, { Component } from 'react';
-import { WebView, requireNativeComponent, NativeModules } from 'react-native';
+import { requireNativeComponent, NativeModules } from 'react-native';
+import { WebView } from 'react-native-webview';
 const { CustomWebViewManager } = NativeModules;
 
 export default class CustomWebView extends Component {
