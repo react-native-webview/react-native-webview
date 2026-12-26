@@ -165,8 +165,8 @@ public final class URLUtil {
                 if (m.group(3) != null && m.group(4) != null) {
                     try {
                         return URLDecoder.decode(m.group(4), m.group(3).isEmpty() ? "UTF-8" : m.group(3));
-                    } catch (UnsupportedEncodingException e) {
-                        // Skip the ext-parameter as the encoding is unsupported
+                    } catch (UnsupportedEncodingException | IllegalArgumentException e) {
+                        // Skip the ext-parameter if the encoding is unsupported or malformed
                     }
                 }
                 return m.group(2);
