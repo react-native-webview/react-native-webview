@@ -1163,6 +1163,15 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
   nestedScrollEnabled?: boolean;
 
   /**
+   * Same as `nestedScrollEnabled`, but only for touches made with a stylus (tip or eraser).
+   * Finger touches can still scroll the parent scrollview.
+   * Default to false
+   *
+   * @platform android
+   */
+  nestedScrollEnabledForStylus?: boolean;
+
+  /**
    * Sets the minimum font size.
    * A non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
    * Default is 8.

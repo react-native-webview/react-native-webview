@@ -56,6 +56,7 @@ This document lays out the current public properties and methods for the React N
 - [`indicatorStyle`](Reference.md#indicatorStyle)
 - [`scrollEnabled`](Reference.md#scrollenabled)
 - [`nestedScrollEnabled`](Reference.md#nestedscrollenabled)
+- [`nestedScrollEnabledForStylus`](Reference.md#nestedscrollenabledforstylus)
 - [`setBuiltInZoomControls`](Reference.md#setBuiltInZoomControls)
 - [`setDisplayZoomControls`](Reference.md#setDisplayZoomControls)
 - [`directionalLockEnabled`](Reference.md#directionalLockEnabled)
@@ -1161,6 +1162,18 @@ The colorstyle of the scroll indicator. The default value is `default`.
 Boolean value that determines whether scrolling is possible in the `WebView` when used inside a `ScrollView` on Android. The default value is `false`.
 
 Setting this to `true` will prevent the `ScrollView` to scroll when scrolling from inside the `WebView`.
+
+| Type | Required | Platform |
+| ---- | -------- | -------- |
+| bool | No       | Android  |
+
+---
+
+### `nestedScrollEnabledForStylus`[⬆](#props-index)
+
+Same as [`nestedScrollEnabled`](#nestedscrollenabled), but only for touches made with a stylus (tip or eraser). The default value is `false`.
+
+Setting this to `true` will prevent the `ScrollView` from interrupting a stylus stroke that starts inside the `WebView`, for example when drawing on a `<canvas>`. Finger touches are not affected and can still scroll the `ScrollView`.
 
 | Type | Required | Platform |
 | ---- | -------- | -------- |

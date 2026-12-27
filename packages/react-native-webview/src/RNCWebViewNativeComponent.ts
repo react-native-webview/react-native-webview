@@ -142,6 +142,7 @@ export interface NativeProps extends ViewProps {
   minimumFontSize?: CodegenTypes.Int32;
   mixedContentMode?: CodegenTypes.WithDefault<'never' | 'always' | 'compatibility', 'never'>;
   nestedScrollEnabled?: boolean;
+  nestedScrollEnabledForStylus?: boolean;
   onContentSizeChange?: CodegenTypes.DirectEventHandler<WebViewNativeEvent>;
   onRenderProcessGone?: CodegenTypes.DirectEventHandler<WebViewRenderProcessGoneEvent>;
   overScrollMode?: string;
