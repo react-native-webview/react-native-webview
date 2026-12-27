@@ -581,6 +581,11 @@ open class RNCWebViewManager : ViewGroupManager<RNCWebViewWrapper>(),
         view.webView.nestedScrollEnabled = value
     }
 
+    @ReactProp(name = "nestedScrollEnabledForStylus")
+    override fun setNestedScrollEnabledForStylus(view: RNCWebViewWrapper, value: Boolean) {
+        view.webView.nestedScrollEnabledForStylus = value
+    }
+
     @ReactProp(name = "overScrollMode")
     override fun setOverScrollMode(view: RNCWebViewWrapper, value: String?) {
         view.webView.overScrollMode = when (value) {

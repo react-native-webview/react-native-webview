@@ -79,6 +79,7 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
     private OnScrollDispatchHelper mOnScrollDispatchHelper;
     protected boolean hasScrollEvent = false;
     protected boolean nestedScrollEnabled = false;
+    protected boolean nestedScrollEnabledForStylus = false;
     protected ProgressChangedFilter progressChangedFilter;
     // Value of the profile prop at mount, whether or not binding it succeeded.
     private @Nullable String profile = null;
@@ -178,6 +179,10 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
         this.nestedScrollEnabled = nestedScrollEnabled;
     }
 
+    public void setNestedScrollEnabledForStylus(boolean nestedScrollEnabledForStylus) {
+        this.nestedScrollEnabledForStylus = nestedScrollEnabledForStylus;
+    }
+
     @Override
     public void onHostResume() {
         // do nothing
@@ -195,10 +200,23 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (this.nestedScrollEnabled) {
+        if (this.nestedScrollEnabled || (this.nestedScrollEnabledForStylus && hasStylusPointer(event))) {
             requestDisallowInterceptTouchEvent(true);
         }
         return super.onTouchEvent(event);
+    }
+
+    private static boolean hasStylusPointer(MotionEvent event) {
+        for (int i = 0; i < event.getPointerCount(); i++) {
+            if (isStylusToolType(event.getToolType(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean isStylusToolType(int toolType) {
+        return toolType == MotionEvent.TOOL_TYPE_STYLUS || toolType == MotionEvent.TOOL_TYPE_ERASER;
     }
 
     @Override
