@@ -330,6 +330,7 @@ static inline std::string nullSafeStringWithLength(id value) {
     REMAP_WEBVIEW_PROP(keyboardDisplayRequiresUserAction)
     #if !TARGET_OS_OSX
     REMAP_WEBVIEW_PROP(removeIosKeyboardObserver)
+    REMAP_WEBVIEW_PROP(automaticallyAdjustsForKeyboardAccessory)
     #endif // !TARGET_OS_OSX
 
 #if !TARGET_OS_OSX
