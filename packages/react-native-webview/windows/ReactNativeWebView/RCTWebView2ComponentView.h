@@ -76,6 +76,8 @@ private:
         winrt::Microsoft::Web::WebView2::Core::CoreWebView2 const& sender,
         winrt::Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs const& args);
 
+    void NavigateToHtml(std::string const& html, std::optional<std::string> const& baseUrl);
+
     void OnMessagePosted(winrt::hstring const& message);
     void HandleMessageFromJS(winrt::hstring const& message);
     bool Is17763OrHigher();
@@ -104,6 +106,11 @@ private:
     winrt::hstring m_userAgent{L""};
     bool m_updating{false};
     std::string m_pendingHtml{};
+    std::optional<std::string> m_pendingBaseUrl{};
+    // An `html` source with a `baseUrl` is served as the document at that URL (see NavigateToHtml).
+    std::string m_htmlDocument{};
+    winrt::hstring m_htmlDocumentUrl{};
+    bool m_htmlDocumentFilterAdded{false};
 };
 
 void RegisterRCTWebView2ComponentView(
