@@ -137,6 +137,7 @@ export interface NativeProps extends ViewProps {
   downloadingMessage?: string;
   forceDarkOn?: boolean;
   geolocationEnabled?: boolean;
+  keepVideoPlayingWhenHidden?: boolean;
   lackPermissionToDownloadMessage?: string;
   messagingModuleName?: string;
   minimumFontSize?: CodegenTypes.Int32;

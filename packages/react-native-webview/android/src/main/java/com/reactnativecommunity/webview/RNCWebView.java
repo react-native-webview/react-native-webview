@@ -79,6 +79,7 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
     private OnScrollDispatchHelper mOnScrollDispatchHelper;
     protected boolean hasScrollEvent = false;
     protected boolean nestedScrollEnabled = false;
+    protected boolean keepVideoPlayingWhenHidden = false;
     protected ProgressChangedFilter progressChangedFilter;
     // Value of the profile prop at mount, whether or not binding it succeeded.
     private @Nullable String profile = null;
@@ -176,6 +177,20 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
 
     public void setNestedScrollEnabled(boolean nestedScrollEnabled) {
         this.nestedScrollEnabled = nestedScrollEnabled;
+    }
+
+    public void setKeepVideoPlayingWhenHidden(boolean keepVideoPlayingWhenHidden) {
+        if (this.keepVideoPlayingWhenHidden == keepVideoPlayingWhenHidden) {
+            return;
+        }
+        this.keepVideoPlayingWhenHidden = keepVideoPlayingWhenHidden;
+        onWindowVisibilityChanged(getWindowVisibility());
+    }
+
+    // Chromium pauses video when the window of the WebView becomes hidden. The page cannot prevent this.
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(keepVideoPlayingWhenHidden ? VISIBLE : visibility);
     }
 
     @Override

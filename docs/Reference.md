@@ -56,6 +56,7 @@ This document lays out the current public properties and methods for the React N
 - [`indicatorStyle`](Reference.md#indicatorStyle)
 - [`scrollEnabled`](Reference.md#scrollenabled)
 - [`nestedScrollEnabled`](Reference.md#nestedscrollenabled)
+- [`keepVideoPlayingWhenHidden`](Reference.md#keepvideoplayingwhenhidden)
 - [`setBuiltInZoomControls`](Reference.md#setBuiltInZoomControls)
 - [`setDisplayZoomControls`](Reference.md#setDisplayZoomControls)
 - [`directionalLockEnabled`](Reference.md#directionalLockEnabled)
@@ -1161,6 +1162,29 @@ The colorstyle of the scroll indicator. The default value is `default`.
 Boolean value that determines whether scrolling is possible in the `WebView` when used inside a `ScrollView` on Android. The default value is `false`.
 
 Setting this to `true` will prevent the `ScrollView` to scroll when scrolling from inside the `WebView`.
+
+| Type | Required | Platform |
+| ---- | -------- | -------- |
+| bool | No       | Android  |
+
+---
+
+### `keepVideoPlayingWhenHidden`[⬆](#props-index)
+
+Boolean value that determines whether video keeps playing on Android when the app window is hidden. The default value is `false`.
+
+Chromium pauses video when the window of the `WebView` becomes hidden, for example when the app goes to the background or the screen turns off. This also stops the sound of the video. A script in the page cannot prevent this or start the video again. Set this to `true` to keep video playing, for example to keep the sound of a music video or a video podcast playing in the background.
+
+This prop applies only to the app window. It does not change what happens when a `WebView` is hidden inside the app, for example on a screen below the current one. When this prop is `true`, the page also keeps its timers and animation frames running in the background, which uses more battery and can affect performance.
+
+This prop does not keep the app process alive. Android freezes or stops a background app that has no foreground service, which stops the video. This can occur less than a minute after the app goes to the background. To keep the video playing in the background, start a foreground service with the `mediaPlayback` type in your app.
+
+```jsx
+<WebView
+  source={{ uri: 'https://example.com/player' }}
+  keepVideoPlayingWhenHidden
+/>
+```
 
 | Type | Required | Platform |
 | ---- | -------- | -------- |

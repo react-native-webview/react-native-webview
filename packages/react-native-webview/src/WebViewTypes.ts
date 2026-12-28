@@ -1163,6 +1163,15 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
   nestedScrollEnabled?: boolean;
 
   /**
+   * Keeps video, and the sound of the video, playing when the app window is hidden,
+   * for example when the app goes to the background or the screen turns off.
+   * The page also keeps its timers and animation frames running, which uses more battery.
+   * Default is false.
+   * @platform android
+   */
+  keepVideoPlayingWhenHidden?: boolean;
+
+  /**
    * Sets the minimum font size.
    * A non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
    * Default is 8.

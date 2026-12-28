@@ -27,6 +27,7 @@ import OpenWindow from './examples/OpenWindow';
 import SuppressMenuItems from './examples/Suppress';
 import ClearData from './examples/ClearData';
 import ProfileExample from './examples/Profile';
+import KeepVideoPlayingExample from './examples/KeepVideoPlaying';
 import SslError from './examples/SslError';
 
 const TESTS = {
@@ -172,6 +173,14 @@ const TESTS = {
     description: 'Isolated cookie jars via androidx.webkit Profile',
     render() {
       return <ProfileExample />;
+    },
+  },
+  KeepVideoPlaying: {
+    title: 'Keep Video Playing (Android)',
+    testId: 'keepVideoPlaying',
+    description: 'Video keeps playing when the app is hidden',
+    render() {
+      return <KeepVideoPlayingExample />;
     },
   },
 };
@@ -348,6 +357,11 @@ export default function App() {
           testID="testType_profile"
           title="Profile"
           onPress={() => changeTest('Profile')}
+        />
+        <Button
+          testID="testType_keepVideoPlaying"
+          title="KeepVideoPlaying"
+          onPress={() => changeTest('KeepVideoPlaying')}
         />
       </View>
 
