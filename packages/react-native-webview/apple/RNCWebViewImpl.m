@@ -140,8 +140,8 @@ RCTAutoInsetsProtocol>
 
   // Workaround for StatusBar appearance bug for iOS 12
   // https://github.com/react-native-webview/react-native-webview/issues/62
-  BOOL _isFullScreenVideoOpen;
 #if !TARGET_OS_OSX
+  __weak UIWindow *_statusBarWindow;
   UIStatusBarStyle _savedStatusBarStyle;
 #endif // !TARGET_OS_OSX
   BOOL _savedStatusBarHidden;
@@ -186,10 +186,6 @@ RCTAutoInsetsProtocol>
     _decelerationRate = UIScrollViewDecelerationRateNormal;
     _dataDetectorTypes = WKDataDetectorTypePhoneNumber;
 #endif // !TARGET_OS_OSX
-#if TARGET_OS_IOS
-    _savedStatusBarStyle = RCTSharedApplication().statusBarStyle;
-    _savedStatusBarHidden = RCTSharedApplication().statusBarHidden;
-#endif // TARGET_OS_IOS
 #if !TARGET_OS_OSX
     _savedContentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     _savedAutomaticallyAdjustsScrollIndicatorInsets = NO;
@@ -227,12 +223,12 @@ RCTAutoInsetsProtocol>
   // Workaround for StatusBar appearance bug for iOS 12
   // https://github.com/react-native-webview/react-native-webview/issues/62
   [[NSNotificationCenter defaultCenter] addObserver:self
-                                           selector:@selector(showFullScreenVideoStatusBars)
+                                           selector:@selector(showFullScreenVideoStatusBars:)
                                                name:UIWindowDidBecomeVisibleNotification
                                              object:nil];
 
   [[NSNotificationCenter defaultCenter] addObserver:self
-                                           selector:@selector(hideFullScreenVideoStatusBars)
+                                           selector:@selector(hideFullScreenVideoStatusBars:)
                                                name:UIWindowDidBecomeHiddenNotification
                                              object:nil];
 #endif // TARGET_OS_IOS
@@ -615,28 +611,37 @@ RCTAutoInsetsProtocol>
 }
 
 #if TARGET_OS_IOS
--(void)showFullScreenVideoStatusBars
+// These notifications fire for every window (the keyboard, alerts), not only for fullscreen video.
+// Save the status bar when a window appears, and restore it when that window hides only if the
+// status bar was hidden in the meantime, which is what fullscreen video does (#62).
+-(void)showFullScreenVideoStatusBars:(NSNotification *)notification
 {
+#pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-  if (!_autoManageStatusBarEnabled) {
+  if (!_autoManageStatusBarEnabled || _statusBarWindow != nil) {
     return;
   }
 
-  _isFullScreenVideoOpen = YES;
-  RCTUnsafeExecuteOnMainQueueSync(^{
-    [RCTSharedApplication() setStatusBarStyle:self->_savedStatusBarStyle animated:YES];
-  });
+  _statusBarWindow = notification.object;
+  _savedStatusBarStyle = RCTSharedApplication().statusBarStyle;
+  _savedStatusBarHidden = RCTSharedApplication().statusBarHidden;
 #pragma clang diagnostic pop
 }
 
--(void)hideFullScreenVideoStatusBars
+-(void)hideFullScreenVideoStatusBars:(NSNotification *)notification
 {
+#pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-  if (!_autoManageStatusBarEnabled) {
+  if (_statusBarWindow == nil || notification.object != _statusBarWindow) {
+    return;
+  }
+  _statusBarWindow = nil;
+
+  if (!_autoManageStatusBarEnabled
+      || RCTSharedApplication().statusBarHidden == _savedStatusBarHidden) {
     return;
   }
 
-  _isFullScreenVideoOpen = NO;
   RCTUnsafeExecuteOnMainQueueSync(^{
     [RCTSharedApplication() setStatusBarHidden:self->_savedStatusBarHidden animated:YES];
     [RCTSharedApplication() setStatusBarStyle:self->_savedStatusBarStyle animated:YES];
