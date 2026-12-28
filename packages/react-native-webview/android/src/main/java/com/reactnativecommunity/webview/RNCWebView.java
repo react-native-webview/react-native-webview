@@ -1,8 +1,10 @@
 package com.reactnativecommunity.webview;
 
 import android.annotation.SuppressLint;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.Build;
 import android.text.TextUtils;
 import android.view.ActionMode;
 import android.view.Menu;
@@ -199,6 +201,20 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
             requestDisallowInterceptTouchEvent(true);
         }
         return super.onTouchEvent(event);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        // react-native-screens draws the outgoing screen of a transition after it has been
+        // detached. A very large WebView drawn that way would crash the app, see RNCDetachedDraw.
+        // Skipping costs the last frames of a screen that is already leaving.
+        if (canvas.isHardwareAccelerated()
+                && !isAttachedToWindow()
+                && RNCDetachedDraw.exceedsBitmapLimit(getWidth(), getHeight(), canvas.getMaximumBitmapWidth(), canvas.getMaximumBitmapHeight(), Build.VERSION.SDK_INT)) {
+            FLog.w("RNCWebView", "Skipped drawing a detached WebView too large for a hardware canvas (" + getWidth() + "x" + getHeight() + ")");
+            return;
+        }
+        super.onDraw(canvas);
     }
 
     @Override
