@@ -53,7 +53,7 @@ The root install runs `prepare`, which builds JavaScript and declarations into
 the library's `lib/` directory. Run `bun run prepare` to rebuild it after
 changing library source. Publishing runs from the repository root, with
 semantic-release configured to publish `packages/react-native-webview` to the
-existing `next` channel. Documentation stays in the root `docs/` directory.
+default `latest` channel. Documentation stays in the root `docs/` directory.
 
 #### For Android:
 
