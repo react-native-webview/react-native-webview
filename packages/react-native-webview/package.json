@@ -1,6 +1,6 @@
 {
   "name": "react-native-webview",
-  "version": "17.1.0",
+  "version": "17.2.0",
   "description": "React Native WebView component for iOS, Android, macOS, and Windows",
   "homepage": "https://github.com/react-native-webview/react-native-webview#readme",
   "license": "MIT",
@@ -26,6 +26,7 @@
     "index.js",
     "index.d.ts",
     "react-native-webview.podspec",
+    "Package.swift",
     "react-native.config.js"
   ],
   "main": "index.js",
@@ -33,7 +34,7 @@
   "react-native": "src/index.ts",
   "scripts": {
     "build": "babel --extensions \".ts,.tsx\" --out-dir lib src",
-    "prepare:types": "tsc --noEmit false --emitDeclarationOnly --declaration --rootDir src --outDir lib",
+    "prepare:types": "tsc -p tsconfig.build.json",
     "prepare": "bun run prepare:types && bun run build",
     "test": "jest --runInBand",
     "version": "bun install --cwd ../.. --lockfile-only --ignore-scripts"
@@ -66,5 +67,8 @@
   "rn-docs": {
     "title": "Webview",
     "type": "Component"
+  },
+  "swiftpmConfig": {
+    "name": "react-native-webview"
   }
 }

@@ -27,7 +27,7 @@ The repository contains one published library and separate platform apps:
 | `packages/example-visionos`     | visionOS, ReactVision React Native visionOS 0.86.4     |
 
 Use Node.js 22.13+ on the 22.x line, 24.3+ on the 24.x line, or 26+, and
-Bun 1.4.4 (also pinned in `.prototools`). The root workspace includes the
+Bun 1.5.0 (also pinned in `.prototools`). The root workspace includes the
 library, shared screens, and mobile app. The other apps have separate installs
 and lockfiles because their React Native versions differ. Install only the
 platforms you are developing.
@@ -46,6 +46,8 @@ bun install --frozen-lockfile
 bun run lint:ci
 bun run test
 ```
+
+`bun run lint:ci` checks types, lint rules, and formatting without modifying files.
 
 The root install runs `prepare`, which builds JavaScript and declarations into
 the library's `lib/` directory. Run `bun run prepare` to rebuild it after
@@ -93,8 +95,8 @@ bun run windows
 
 The Windows example app will be built, the Metro bundler will launch, and the example app will be installed and started.
 
-Windows requires Visual Studio 2026 18.6.1 or newer and the Windows 11 SDK (10.0.26100.0),
-matching the `windows-2025-vs2026` CI runner. The app uses RNW 0.85.0 with
+The Windows example requires Visual Studio 2026 18.6.1 or newer and the Windows 11 SDK (10.0.26100.0).
+GitHub Actions runs the Windows checks on `depot-windows-2025-4`. The app uses RNW 0.85.0 with
 React Native 0.85.3. RNTA 5.4.15 still declares a peer range ending at RNW 0.83.
 
 The RNW CLI currently detects full Visual Studio editions only. With standalone
@@ -182,7 +184,9 @@ $ yarn add ../react-native-webview/packages/react-native-webview
 ## Notes
 
 - We use TypeScript.
-- After pulling this repo and installing all dependencies, you can run lint using the command: `bun run lint`
+- `bun check` type-checks the library and shared examples.
+- `bun lint` checks the rules in `.oxlintrc.json`. Use `bun lint --fix` to apply automatic fixes.
+- `bun fmt` applies the formatting in `.oxfmtrc.jsonc`. Use `bun fmt --check` to check formatting without writing files.
 
 ## Translations
 
