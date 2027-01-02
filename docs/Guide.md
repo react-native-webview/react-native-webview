@@ -16,6 +16,7 @@ _This guide is currently a work in progress._
 - [Communicating between JS and Native](Guide.md#communicating-between-js-and-native)
 - [Working with custom headers, sessions, and cookies](Guide.md#working-with-custom-headers-sessions-and-cookies)
 - [Page navigation gesture and button support](Guide.md#page-navigation-gesture-and-button-support)
+- [Speeding up the first WebView on iOS](Guide.md#speeding-up-the-first-webview-on-ios)
 
 ### Basic inline HTML
 
@@ -632,6 +633,30 @@ And add these prop to your `WebView` component:
   }}
 />
 ```
+
+### Speeding up the first WebView on iOS
+
+The first `WebView` in an app waits for WebKit to start a web content process. If your app opens on a `WebView`, you can start that process at launch, before your JavaScript has loaded.
+
+Call `warmUp` from your app delegate, and set the props your first `WebView` will have:
+
+```objc
+#import <react-native-webview/RNCWebViewImpl.h>
+
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+{
+  [RNCWebViewImpl warmUp:^(RNCWebViewImpl *view) {
+    view.applicationNameForUserAgent = @"MyApp/1.0";
+  }];
+  // ...
+}
+```
+
+For a Swift app delegate, add the import to your bridging header and call `RNCWebViewImpl.warmUp { view in … }`.
+
+The first `WebView` to mount uses the early web view if these props match, and creates its own if any differ: `allowFileAccessFromFileURLs`, `allowUniversalAccessFromFileURLs`, `allowsAirPlayForMediaPlayback`, `allowsInlineMediaPlayback`, `allowsPictureInPictureMediaPlayback`, `applicationNameForUserAgent`, `cacheEnabled`, `contentMode`, `dataDetectorTypes`, `fraudulentWebsiteWarningEnabled`, `incognito`, `javaScriptCanOpenWindowsAutomatically`, `javaScriptEnabled`, `limitsNavigationsToAppBoundDomains`, `mediaPlaybackRequiresUserAction`, `sharedCookiesEnabled`, `textInteractionEnabled` and `useSharedProcessPool`. You only need to set the ones you change from their defaults. All other props can differ.
+
+The early web view stays in memory until the first `WebView` mounts, so only use this when your app shows one soon after launch.
 
 ### Hardware Silence Switch
 

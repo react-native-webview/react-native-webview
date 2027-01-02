@@ -490,11 +490,76 @@ RCTAutoInsetsProtocol>
   return wkWebViewConfig;
 }
 
+#if !TARGET_OS_OSX
+static RNCWKWebView *warmWebView;
+static NSDictionary *warmWebViewProps;
+
++ (void)warmUp:(void (^)(RNCWebViewImpl *))setProps
+{
+  RNCWebViewImpl *view = [[RNCWebViewImpl alloc] initWithFrame:CGRectZero];
+  // WebView.ios.tsx turns this on by default, unlike the native default.
+  view.allowsPictureInPictureMediaPlayback = YES;
+  if (setProps) {
+    setProps(view);
+  }
+  warmWebView = [[RNCWKWebView alloc] initWithFrame:CGRectZero configuration:[view setUpWkWebViewConfig]];
+  warmWebViewProps = [view propsFixedAtCreation];
+}
+
+// Every prop setUpWkWebViewConfig reads, other than those for scripts, which can still change on an existing web view.
+- (NSDictionary *)propsFixedAtCreation
+{
+  return @{
+    @"javaScriptEnabled": @(_javaScriptEnabled),
+    @"javaScriptCanOpenWindowsAutomatically": @(_javaScriptCanOpenWindowsAutomatically),
+    @"fraudulentWebsiteWarningEnabled": @(_fraudulentWebsiteWarningEnabled),
+    @"textInteractionEnabled": @(_textInteractionEnabled),
+    @"allowUniversalAccessFromFileURLs": @(_allowUniversalAccessFromFileURLs),
+    @"allowFileAccessFromFileURLs": @(_allowFileAccessFromFileURLs),
+    @"incognito": @(_incognito),
+    @"cacheEnabled": @(_cacheEnabled),
+    @"sharedCookiesEnabled": @(_sharedCookiesEnabled),
+    @"useSharedProcessPool": @(_useSharedProcessPool),
+    @"contentMode": @(_contentMode),
+    @"limitsNavigationsToAppBoundDomains": @(_limitsNavigationsToAppBoundDomains),
+    @"allowsAirPlayForMediaPlayback": @(_allowsAirPlayForMediaPlayback),
+    @"allowsInlineMediaPlayback": @(_allowsInlineMediaPlayback),
+    @"allowsPictureInPictureMediaPlayback": @(_allowsPictureInPictureMediaPlayback),
+    @"mediaPlaybackRequiresUserAction": @(_mediaPlaybackRequiresUserAction),
+    @"dataDetectorTypes": @(_dataDetectorTypes),
+    @"applicationNameForUserAgent": _applicationNameForUserAgent ?: @"",
+  };
+}
+
+- (nullable RNCWKWebView *)takeWarmWebView
+{
+  RNCWKWebView *webView = warmWebView;
+  BOOL matches = [warmWebViewProps isEqualToDictionary:[self propsFixedAtCreation]];
+  warmWebView = nil;
+  warmWebViewProps = nil;
+  if (webView == nil || !matches) {
+    return nil;
+  }
+  WKWebViewConfiguration *config = webView.configuration;
+  [config.userContentController removeScriptMessageHandlerForName:HistoryShimName];
+  [config.userContentController addScriptMessageHandler:[[RNCWeakScriptMessageDelegate alloc] initWithDelegate:self]
+                                                   name:HistoryShimName];
+  [self resetupScripts:config];
+  webView.frame = self.bounds;
+  return webView;
+}
+#endif // !TARGET_OS_OSX
+
 - (void)didMoveToWindow
 {
   if (self.window != nil && _webView == nil) {
-    WKWebViewConfiguration *wkWebViewConfig = [self setUpWkWebViewConfig];
-    _webView = [[RNCWKWebView alloc] initWithFrame:self.bounds configuration: wkWebViewConfig];
+#if !TARGET_OS_OSX
+    _webView = [self takeWarmWebView];
+#endif // !TARGET_OS_OSX
+    if (_webView == nil) {
+      WKWebViewConfiguration *wkWebViewConfig = [self setUpWkWebViewConfig];
+      _webView = [[RNCWKWebView alloc] initWithFrame:self.bounds configuration: wkWebViewConfig];
+    }
     [self setBackgroundColor: _savedBackgroundColor];
 #if !TARGET_OS_OSX
     // Apply once at creation time. The prop is documented as non-reactive —

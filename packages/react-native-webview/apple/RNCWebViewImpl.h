@@ -134,6 +134,12 @@ shouldStartLoadForRequest:(NSMutableDictionary<NSString *, id> *)request
 - (void)setContentInsetAdjustmentBehavior:(UIScrollViewContentInsetAdjustmentBehavior)behavior;
 #endif  // !TARGET_OS_OSX
 
+#if !TARGET_OS_OSX
+/// Creates a web view before React Native asks for one, so that its web content process is already running.
+/// Set the props the first WebView will have in `setProps`. That WebView uses the early one if every prop
+/// that is fixed at creation matches, and creates its own otherwise. Call on the main thread.
++ (void)warmUp:(nullable void (^)(RNCWebViewImpl *view))setProps;
+#endif // !TARGET_OS_OSX
 + (void)setClientAuthenticationCredential:(nullable NSURLCredential*)credential;
 + (void)setCustomCertificatesForHost:(nullable NSDictionary *)certificates;
 - (void)postMessage:(NSString *_Nullable)message;
